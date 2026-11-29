@@ -392,28 +392,6 @@ export default function FormLogin({
                   Daftar
                 </button>
               </p>
-              <div className="rounded-lg bg-white/10 p-3 text-xs text-white/70">
-                <p className="mb-2 font-semibold text-white">
-                  Akun demo
-                </p>
-                <div className="flex gap-2">
-                  {(["sopir", "koordinator"] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => {
-                        setRole(k)
-                        setEmail(`${k}@damri.co.id`)
-                        setPw("damri123")
-                        setError("")
-                      }}
-                      className="rounded-md border border-line bg-white px-3 py-1.5 font-semibold capitalize text-navy hover:bg-navy-50"
-                    >
-                      {k}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </form>
           )}
 
