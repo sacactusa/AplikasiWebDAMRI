@@ -41,7 +41,6 @@ interface Props {
   currentUser?: { nama: string; email: string; id?: string } | null
 }
 export default function VerifikasiKeberangkatan({ deps, setDeps, toast, go, clearNew, currentUser }: Props) {
-  const isDemo = currentUser?.email === "koordinator@damri.co.id"
   const [fd, setFd] = useState("")
   const [fs, setFs] = useState("")
   const [fj, setFj] = useState("")
@@ -51,25 +50,23 @@ export default function VerifikasiKeberangkatan({ deps, setDeps, toast, go, clea
   const [bulk, setBulk] = useState(false)
   const [rej, setRej] = useState<string | null>(null)
   const [note, setNote] = useState("")
-  const [segments, setSegments] = useState<Segment[]>(isDemo ? SEGMENTS : [])
-  const [jalurList, setJalurList] = useState<Jalur[]>(isDemo ? JALUR : [])
-  const [passengerTypes, setPassengerTypes] = useState<JenisPenumpang[]>(
-    isDemo ? JENIS_PENUMPANG : [],
-  )
+  const [segments, setSegments] = useState<Segment[]>([])
+  const [jalurList, setJalurList] = useState<Jalur[]>([])
+  const [passengerTypes, setPassengerTypes] = useState<JenisPenumpang[]>([])
 
   useEffect(() => {
-    getMasterData(isDemo).then((m) => {
+    getMasterData().then((m) => {
       setSegments(m.segments || [])
       setJalurList(m.jalurList || [])
       if (m.passengerTypes && m.passengerTypes.length > 0) {
         setPassengerTypes(m.passengerTypes)
       }
     })
-  }, [isDemo])
+  }, [])
 
   const driverOptions = useMemo(
-    () => Array.from(new Set([...(isDemo ? DRIVERS : []), ...deps.map((d) => d.driver).filter(Boolean)])),
-    [deps, isDemo],
+    () => Array.from(new Set(deps.map((d) => d.driver).filter(Boolean))),
+    [deps],
   )
 
   const rows = useMemo(
@@ -109,11 +106,9 @@ export default function VerifikasiKeberangkatan({ deps, setDeps, toast, go, clea
         ids.includes(d.id) ? { ...d, status: "disetujui", rejectNote: undefined, isNew: false } : d,
       ),
     )
-    if (!isDemo) {
-      await Promise.all(
-        ids.map((id) => approveDeparture(id, currentUser?.nama || "Koordinator")),
-      )
-    }
+    await Promise.all(
+      ids.map((id) => approveDeparture(id, currentUser?.nama || "Koordinator")),
+    )
     setSel((s) => s.filter((x) => !ids.includes(x)))
     setOpen(null)
     toast(
@@ -134,9 +129,7 @@ export default function VerifikasiKeberangkatan({ deps, setDeps, toast, go, clea
           : d,
       ),
     )
-    if (!isDemo) {
-      await rejectDeparture(targetId, noteText, currentUser?.nama || "Koordinator")
-    }
+    await rejectDeparture(targetId, noteText, currentUser?.nama || "Koordinator")
     setRej(null)
     setOpen(null)
     setNote("")
@@ -446,7 +439,6 @@ export default function VerifikasiKeberangkatan({ deps, setDeps, toast, go, clea
             segments={segments}
             jalurList={jalurList}
             passengerTypes={passengerTypes}
-            isDemo={isDemo}
           />
         )}
       </Drawer>
@@ -509,13 +501,11 @@ function DetailBody({
   segments,
   jalurList,
   passengerTypes,
-  isDemo,
 }: {
   d: Departure
   segments: Segment[]
   jalurList: Jalur[]
   passengerTypes: JenisPenumpang[]
-  isDemo?: boolean
 }) {
   const segmentObj =
     segments.find(
@@ -535,16 +525,6 @@ function DetailBody({
     let active = true
 
     async function loadTarifDanPenumpang() {
-      if (isDemo) {
-        const demoTarifs: Record<string, Array<{ id: string; nama: string; tarif: number }>> = {
-          j1: [{ id: "umum", nama: "Umum", tarif: 140000 }],
-          j2: [{ id: "umum", nama: "Umum", tarif: 150000 }],
-          j5: [{ id: "umum", nama: "Umum", tarif: 80000 }],
-        }
-        setTarifItems(demoTarifs[d.jalurId] || [])
-        return
-      }
-
       try {
         const [paxsRes, tjRes] = await Promise.all([
           supabase.from("jenis_penumpang").select("*").order("created_at"),
@@ -617,7 +597,7 @@ function DetailBody({
     return () => {
       active = false
     }
-  }, [d.jalurId, isDemo, passengerTypes])
+  }, [d.jalurId, passengerTypes])
 
   const getCount = (it: { id: string; nama: string }) => {
     if (d.passengerCounts && d.passengerCounts[it.id] !== undefined) {

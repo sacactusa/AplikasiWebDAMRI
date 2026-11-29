@@ -56,23 +56,13 @@ export default function Driver({
         }
       } catch { }
     }
-    if (currentUser) {
-      return {
-        nama: currentUser.nama || (currentUser.email === "sopir@damri.co.id" ? ME : "Sopir"),
-        email: currentUser.email || "sopir@damri.co.id",
-        telepon: currentUser.telepon || "0813 2456 7890",
-        foto: currentUser.foto || DRIVER_PHOTO,
-      }
-    }
     return {
-      nama: ME,
-      email: "sopir@damri.co.id",
-      telepon: "0813 2456 7890",
-      foto: DRIVER_PHOTO,
+      nama: currentUser?.nama || "Sopir",
+      email: currentUser?.email || "",
+      telepon: currentUser?.telepon || "",
+      foto: currentUser?.foto || DRIVER_PHOTO,
     }
   })
-
-  const isDemoDriver = currentUser?.email === "sopir@damri.co.id"
 
   useEffect(() => {
     if (currentUser) {
@@ -85,7 +75,7 @@ export default function Driver({
       }))
 
       // Ambil data profil terbaru dari Supabase (termasuk foto_url & telepon) lintas browser
-      if (currentUser.id && !isDemoDriver) {
+      if (currentUser.id) {
         supabase
           .from("profiles")
           .select("nama, telepon, foto_url")
@@ -94,7 +84,7 @@ export default function Driver({
           .then(({ data, error }) => {
             if (data && !error) {
               const foto = data.foto_url || DRIVER_PHOTO
-              const telepon = data.telepon || "0813 2456 7890"
+              const telepon = data.telepon || ""
               const nama = data.nama || currentUser.nama
               setProfile((p) => {
                 const next = { ...p, nama, telepon, foto }
@@ -108,13 +98,12 @@ export default function Driver({
           })
       }
     }
-  }, [currentUser, isDemoDriver])
+  }, [currentUser])
   const [password, setPassword] = useState("damri123")
   const mine = useMemo(
     () =>
       deps
         .filter((d) => {
-          if (isDemoDriver) return d.driver === ME
           return (
             (currentUser?.id && d.driverId === currentUser.id) ||
             (currentUser?.email && d.driverEmail?.toLowerCase() === currentUser.email.toLowerCase()) ||
@@ -123,7 +112,7 @@ export default function Driver({
           )
         })
         .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)),
-    [deps, profile.nama, currentUser, isDemoDriver],
+    [deps, profile.nama, currentUser],
   )
   const pendingRevisions = useMemo(
     () => mine.filter((d) => d.status === "perbaikan" || Boolean(d.rejectNote)).length,
@@ -148,9 +137,7 @@ export default function Driver({
     setDeps((prev) => prev.filter((d) => d.id !== id))
     toast("Draft keberangkatan berhasil dihapus")
 
-    if (!isDemoDriver) {
-      await deleteDraftDeparture(id, profile.nama)
-    }
+    await deleteDraftDeparture(id, profile.nama)
 
     if (view.n === "detail" && view.id === id) {
       setView({ n: lastTabRef.current })
@@ -193,7 +180,7 @@ export default function Driver({
                 try {
                   const key = currentUser?.email ? "damri_driver_profile_" + currentUser.email : "damri_driver_profile"
                   localStorage.setItem(key, JSON.stringify(p))
-                  if (!isDemoDriver && currentUser?.id) {
+                  if (currentUser?.id) {
                     const dbFoto = p.foto && p.foto !== DRIVER_PHOTO ? p.foto : null
                     await supabase
                       .from("profiles")
@@ -226,20 +213,14 @@ export default function Driver({
             currentUser={currentUser}
             onCancel={() => setView({ n: lastTabRef.current })}
             onSave={async (d) => {
-              if (!isDemoDriver) {
-                const res = await createDeparture(d, currentUser?.email)
-                if (res.success && res.id) {
-                  const saved = { ...d, id: res.id }
-                  setDeps((p) => [saved, ...p.filter((x) => x.id !== d.id && x.id !== res.id)])
-                  setView({ n: "detail", id: res.id, dep: saved })
-                  toast("Jadwal tersimpan. Silakan isi hasil operasional lalu klik Kirim.")
-                } else {
-                  toast("Gagal menyimpan ke database Supabase", "error")
-                }
-              } else {
-                setDeps((p) => [d, ...p])
-                setView({ n: "detail", id: d.id, dep: d })
+              const res = await createDeparture(d, currentUser?.email)
+              if (res.success && res.id) {
+                const saved = { ...d, id: res.id }
+                setDeps((p) => [saved, ...p.filter((x) => x.id !== d.id && x.id !== res.id)])
+                setView({ n: "detail", id: res.id, dep: saved })
                 toast("Jadwal tersimpan. Silakan isi hasil operasional lalu klik Kirim.")
+              } else {
+                toast("Gagal menyimpan ke database Supabase", "error")
               }
             }}
           />
@@ -268,23 +249,19 @@ export default function Driver({
               onBack={() => setView({ n: lastTabRef.current })}
               onDeleteDraft={handleDeleteDraft}
               onSave={async (d) => {
-                if (!isDemoDriver) {
-                  await updateDeparture(d, profile.nama)
-                  getDepartures(false).then((live) => setDeps(live)).catch(() => { })
-                }
+                await updateDeparture(d, profile.nama)
+                getDepartures().then((live) => setDeps(live)).catch(() => { })
                 setDeps((p) => p.map((x) => (x.id === d.id ? d : x)))
                 setView({ n: lastTabRef.current })
                 toast("Draft berhasil disimpan")
               }}
               onSubmit={async (d) => {
-                if (!isDemoDriver) {
-                  const ok = await updateDeparture(d, profile.nama)
-                  if (!ok) {
-                    toast("Gagal mengirim keberangkatan ke koordinator", "error")
-                    return
-                  }
-                  getDepartures(false).then((live) => setDeps(live)).catch(() => { })
+                const ok = await updateDeparture(d, profile.nama)
+                if (!ok) {
+                  toast("Gagal mengirim keberangkatan ke koordinator", "error")
+                  return
                 }
+                getDepartures().then((live) => setDeps(live)).catch(() => { })
                 const sentDep = { ...d, status: "dikirim" as const, rejectNote: undefined }
                 setDeps((p) => [sentDep, ...p.filter((x) => x.id !== d.id)])
                 submitted(sentDep)

@@ -35,11 +35,10 @@ interface Props {
 }
 
 export default function DashboardAnalitik({ deps, go, currentUser }: Props) {
-  const isDemo = currentUser?.email === "koordinator@damri.co.id"
   const r = useRange("harian")
   const [sg, setSg] = useState("all")
-  const [segments, setSegments] = useState<Segment[]>(isDemo ? SEGMENTS : [])
-  const [jalurList, setJalurList] = useState<Jalur[]>(isDemo ? JALUR : [])
+  const [segments, setSegments] = useState<Segment[]>([])
+  const [jalurList, setJalurList] = useState<Jalur[]>([])
 
   // Cari tanggal keberangkatan disetujui terbaru
   const latestApprovedDate = useMemo(() => {
@@ -66,11 +65,11 @@ export default function DashboardAnalitik({ deps, go, currentUser }: Props) {
   }, [latestApprovedDate, deps, r])
 
   useEffect(() => {
-    getMasterData(isDemo).then((m) => {
+    getMasterData().then((m) => {
       setSegments(m.segments || [])
       setJalurList(m.jalurList || [])
     })
-  }, [isDemo])
+  }, [])
   const approved = deps.filter(
     (d) =>
       d.status === "disetujui" && d.date >= r.range[0] && d.date <= r.range[1],

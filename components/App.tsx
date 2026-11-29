@@ -5,7 +5,7 @@ import Driver from "./Driver"
 import Coordinator from "./Coordinator"
 import FormLogin from "./auth/FormLogin"
 import { OfflineBanner, Toasts, type ToastItem, type ToastType } from "./ui"
-import { INCOMING, ME, SEED, Departure, jalur, uid } from "@/lib/data"
+import { Departure, jalur, uid } from "@/lib/data"
 import type { Role } from "@/types"
 import { getDepartures, approveDeparture } from "@/lib/supabaseService"
 import { supabase } from "@/lib/supabase"
@@ -43,7 +43,7 @@ export default function App() {
   )
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const tid = useRef(0)
-  const incoming = useRef(0)
+
 
   const toast = useCallback((text: string, type?: ToastType) => {
     const id = ++tid.current
@@ -61,14 +61,9 @@ export default function App() {
     }
     if (u) {
       setCurrentUser(u)
-      const userIsDemo = u.email === "koordinator@damri.co.id" || u.email === "sopir@damri.co.id"
-      if (userIsDemo) {
-        setDeps(SEED)
-      } else {
-        getDepartures(false)
-          .then((live) => setDeps(live))
-          .catch(() => setDeps([]))
-      }
+      getDepartures()
+        .then((live) => setDeps(live))
+        .catch(() => setDeps([]))
     }
   }, [])
 
@@ -84,59 +79,21 @@ export default function App() {
     setRole(null)
   }, [])
 
-  const approveMine = useCallback(
-    (id: string) => {
-      setDeps((p) => {
-        const d = p.find((x) => x.id === id)
-        if (!d || d.status !== "dikirim") return p
-
-        return p.map((x) => (x.id === id ? { ...x, status: "disetujui" } : x))
-      })
-      approveDeparture(id, "Sistem")
-    },
-    [],
-  )
-
-  const isDemoCoordinator = currentUser?.email === "koordinator@damri.co.id"
-  const isDemoDriver = currentUser?.email === "sopir@damri.co.id"
-  const isDemo = isDemoCoordinator || isDemoDriver
-
-  useEffect(() => {
-    // Jalankan timer simulasi demo HANYA untuk akun demo
-    if (role === "sopir" && isDemoDriver) {
-      const seeded = SEED.find((d) => d.driver === ME && d.status === "dikirim")
-      const t = seeded && setTimeout(() => approveMine(seeded.id), 15000)
-      return () => t && clearTimeout(t)
-    }
-    if (role === "koordinator" && isDemoCoordinator) {
-      const i = setInterval(() => {
-        const src = INCOMING[incoming.current % INCOMING.length]
-        incoming.current++
-        setDeps((p) => [{ ...src, id: uid(), isNew: true }, ...p])
-      }, 20000)
-      return () => clearInterval(i)
-    }
-  }, [role, approveMine, isDemoCoordinator, isDemoDriver])
-
   // Initial fetch & background sync
   useEffect(() => {
     if (!role) return
-    if (isDemo) {
-      setDeps(SEED)
-    } else {
-      getDepartures(false)
-        .then((liveDeps) => {
-          setDeps(liveDeps)
-        })
-        .catch(() => {
-          setDeps([])
-        })
-    }
-  }, [role, currentUser?.email, isDemo])
+    getDepartures()
+      .then((liveDeps) => {
+        setDeps(liveDeps)
+      })
+      .catch(() => {
+        setDeps([])
+      })
+  }, [role, currentUser?.email])
 
   // Sinkronisasi realtime Supabase agar aksi sopir & koordinator (kirim, tolak, setujui) langsung sinkron instan
   useEffect(() => {
-    if (!role || isDemo || offline) return
+    if (!role || offline) return
 
     const channelName = "sync_keberangkatan_" + Math.random().toString(36).slice(2, 9)
     const channel = supabase
@@ -145,7 +102,7 @@ export default function App() {
         "postgres_changes",
         { event: "*", schema: "public", table: "keberangkatan" },
         () => {
-          getDepartures(false)
+          getDepartures()
             .then((live) => {
               setDeps(live)
             })
@@ -154,13 +111,13 @@ export default function App() {
       )
       .subscribe((status) => {
         if (status === "SUBSCRIBED") {
-          getDepartures(false).then((live) => setDeps(live)).catch(() => {})
+          getDepartures().then((live) => setDeps(live)).catch(() => {})
         }
       })
 
     // Polling cepat tiap 2.5 detik untuk menjamin sinkronisasi instan antar tab
     const interval = setInterval(() => {
-      getDepartures(false)
+      getDepartures()
         .then((live) => {
           setDeps(live)
         })
@@ -171,7 +128,7 @@ export default function App() {
       supabase.removeChannel(channel)
       clearInterval(interval)
     }
-  }, [role, currentUser?.email, currentUser?.id, isDemo, offline])
+  }, [role, currentUser?.email, currentUser?.id, offline])
 
 
 
@@ -199,11 +156,7 @@ export default function App() {
           toast={toast}
           onLogout={handleLogout}
           currentUser={currentUser}
-          submitted={(d) => {
-            if (isDemoDriver) {
-              setTimeout(() => approveMine(d.id), 10000)
-            }
-          }}
+          submitted={() => {}}
         />
       )}
       {role === "koordinator" && (

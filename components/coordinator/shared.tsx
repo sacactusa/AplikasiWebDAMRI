@@ -9,7 +9,6 @@ export type Page =
   | "laporan"
   | "master"
   | "akun"
-  | "arsip"
   | "audit"
   | "profil"
 

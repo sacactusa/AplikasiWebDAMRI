@@ -1,6 +1,6 @@
 import { supabase } from "./supabase"
 import type { Departure, Jalur, Segment, Vehicle, JenisPenumpang } from "@/types"
-import { JALUR, SEGMENTS, VEHICLES, SEED, AUDIT, JENIS_PENUMPANG } from "./data"
+import { JALUR, SEGMENTS, VEHICLES, JENIS_PENUMPANG } from "./data"
 
 export interface AuditItem {
   id?: number | string
@@ -46,21 +46,12 @@ export function formatAuditTime(isoStr: string): string {
  * Mengambil data Master (Segmen, Jalur, Kendaraan) dari Supabase
  * dengan fallback ke data lokal jika offline atau terjadi kendala jaringan.
  */
-export async function getMasterData(isDemo = false): Promise<{
+export async function getMasterData(): Promise<{
   segments: Segment[]
   jalurList: Jalur[]
   vehicles: Vehicle[]
   passengerTypes: JenisPenumpang[]
 }> {
-  if (isDemo) {
-    return {
-      segments: SEGMENTS,
-      jalurList: JALUR,
-      vehicles: VEHICLES,
-      passengerTypes: JENIS_PENUMPANG,
-    }
-  }
-
   try {
     const [segRes, jalRes, vehRes, tarRes, paxRes] = await Promise.all([
       supabase.from("segmen").select("*").order("nama"),
@@ -149,10 +140,10 @@ export async function getMasterData(isDemo = false): Promise<{
           aktif: p.aktif !== undefined ? Boolean(p.aktif) : true,
           rawId: p.id,
         }))
-      : (isDemo ? JENIS_PENUMPANG : [
+      : [
           { id: "umum", nama: "Umum", aktif: true },
           { id: "pm", nama: "Pelajar / Mahasiswa (P/M)", aktif: true },
-        ])
+        ]
 
     return {
       segments,
@@ -162,24 +153,14 @@ export async function getMasterData(isDemo = false): Promise<{
     }
   } catch (err) {
     console.warn("Gagal memuat master data dari Supabase:", err)
-    return isDemo
-      ? { segments: SEGMENTS, jalurList: JALUR, vehicles: VEHICLES, passengerTypes: JENIS_PENUMPANG }
-      : { segments: [], jalurList: [], vehicles: [], passengerTypes: JENIS_PENUMPANG }
+    return { segments: [], jalurList: [], vehicles: [], passengerTypes: JENIS_PENUMPANG }
   }
 }
 
 /**
- * Mengambil daftar keberangkatan.
- * Jika isDemo = true (akun demo sopir@damri.co.id / koordinator@damri.co.id):
- *   -> Menggunakan data demo (SEED).
- * Jika isDemo = false (akun riil terdaftar):
- *   -> Mengambil dari tabel keberangkatan Supabase dengan relasi lengkap.
+ * Mengambil daftar keberangkatan dari tabel keberangkatan Supabase dengan relasi lengkap.
  */
-export async function getDepartures(isDemo = false): Promise<Departure[]> {
-  if (isDemo) {
-    return SEED
-  }
-
+export async function getDepartures(): Promise<Departure[]> {
   try {
     const { data, error } = await supabase
       .from("keberangkatan")
@@ -658,11 +639,7 @@ export async function rejectDeparture(
  * Dilengkapi dengan resolusi ID referensi (keberangkatan, rute, kendaraan, profil)
  * agar riwayat terbaca jelas oleh manusia, serta deduplikasi entri ganda dari trigger DB & client.
  */
-export async function getAuditLogs(isDemo = false): Promise<AuditItem[]> {
-  if (isDemo) {
-    return AUDIT
-  }
-
+export async function getAuditLogs(): Promise<AuditItem[]> {
   try {
     const { data, error } = await supabase
       .from("audit_log")

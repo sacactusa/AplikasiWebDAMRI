@@ -72,7 +72,7 @@ export const daysAgo = (n: number) => {
 }
 
 export const TODAY = getTodayReal()
-export const ME = 'Asep Suryana'
+export const ME = 'Sopir'
 
 export const SEGMENTS: Segment[] = [
   { id: 'bandara', nama: 'Bandara', kontrak: false, aktif: true },
@@ -109,7 +109,7 @@ export const JENIS_PENUMPANG: JenisPenumpang[] = [
   { id: 'tni-polri', nama: 'TNI / Polri', aktif: false },
 ]
 
-export const DRIVERS = ['Asep Suryana', 'Dedi Kurniawan', 'Hendra Gunawan', 'Yayan Sopian', 'Iwan Setiawan']
+export const DRIVERS: string[] = []
 
 export const rupiah = (n: number | null | undefined) =>
   n == null ? '–' : 'Rp ' + Math.round(n).toLocaleString('id-ID')
@@ -220,44 +220,6 @@ const full = (km: number, pax: number, j: string) => {
   }
 }
 
-export const SEED: Departure[] = [
-  mk(daysAgo(0), '05:30', 'j1', 'CB-1021', 'Asep Suryana', 'draft', { kmTempuh: 148 }),
-  mk(daysAgo(1), '13:00', 'j2', 'CB-1034', 'Asep Suryana', 'draft', {
-    ...full(152, 21, 'j2'),
-    rejectNote: 'Jumlah penumpang tidak sesuai manifest (manifest 24 orang). Mohon periksa kembali dan kirim ulang.',
-  }),
-  mk(daysAgo(1), '08:15', 'j1', 'CB-1021', 'Asep Suryana', 'dikirim', full(148, 27, 'j1')),
-  mk(daysAgo(0), '14:00', 'j3', 'CB-1048', 'Asep Suryana', 'disetujui', full(139, 30, 'j3')),
-  mk(daysAgo(2), '06:00', 'j6', 'CB-1055', 'Asep Suryana', 'disetujui', full(62, 38, 'j6')),
-  mk(daysAgo(3), '09:30', 'j4', 'CB-1067', 'Asep Suryana', 'disetujui', full(118, 33, 'j4')),
-  mk(daysAgo(0), '06:10', 'j1', 'CB-1034', 'Dedi Kurniawan', 'dikirim', full(150, 29, 'j1')),
-  mk(daysAgo(0), '07:45', 'j2', 'CB-1048', 'Hendra Gunawan', 'dikirim', full(153, 24, 'j2')),
-  mk(daysAgo(0), '08:00', 'j5', 'CB-1067', 'Yayan Sopian', 'dikirim', full(262, 36, 'j5')),
-  mk(daysAgo(1), '19:20', 'j3', 'CB-1055', 'Iwan Setiawan', 'dikirim', full(141, 31, 'j3')),
-  mk(daysAgo(1), '10:30', 'j7', 'CB-1021', 'Dedi Kurniawan', 'dikirim', full(74, 41, 'j7')),
-  mk(daysAgo(1), '04:50', 'j8', 'CB-1034', 'Hendra Gunawan', 'dikirim', full(96, 44, 'j8')),
-  mk(daysAgo(2), '12:00', 'j1', 'CB-1067', 'Dedi Kurniawan', 'disetujui', full(147, 32, 'j1')),
-  mk(daysAgo(2), '15:30', 'j2', 'CB-1021', 'Hendra Gunawan', 'disetujui', full(151, 26, 'j2')),
-  mk(daysAgo(3), '07:00', 'j4', 'CB-1048', 'Yayan Sopian', 'disetujui', full(119, 29, 'j4')),
-  mk(daysAgo(3), '11:15', 'j5', 'CB-1055', 'Iwan Setiawan', 'disetujui', full(260, 38, 'j5')),
-  mk(daysAgo(4), '06:30', 'j1', 'CB-1034', 'Dedi Kurniawan', 'disetujui', full(149, 28, 'j1')),
-  mk(daysAgo(4), '14:00', 'j3', 'CB-1067', 'Yayan Sopian', 'disetujui', full(140, 34, 'j3')),
-  mk(daysAgo(5), '05:45', 'j6', 'CB-1055', 'Iwan Setiawan', 'disetujui', full(60, 36, 'j6')),
-  mk(daysAgo(6), '09:00', 'j8', 'CB-1021', 'Hendra Gunawan', 'disetujui', full(98, 45, 'j8')),
-  mk(daysAgo(6), '16:20', 'j2', 'CB-1048', 'Asep Suryana', 'disetujui', full(150, 25, 'j2')),
-]
-
-export const INCOMING: Departure[] = [
-  mk(daysAgo(0), '09:05', 'j3', 'CB-1055', 'Iwan Setiawan', 'dikirim', full(142, 28, 'j3')),
-  mk(daysAgo(0), '09:40', 'j1', 'CB-1021', 'Dedi Kurniawan', 'dikirim', full(149, 31, 'j1')),
-  mk(daysAgo(0), '10:10', 'j4', 'CB-1067', 'Yayan Sopian', 'dikirim', full(117, 35, 'j4')),
-]
-
-export const AUDIT = [
-  { t: '16 Okt 2026 09:12', u: 'Rina Marlina', a: 'Setujui', o: 'Keberangkatan · BA 7021 TU (Padang - Bukittinggi · 09:00)', before: { status: 'dikirim' }, after: { status: 'disetujui' } },
-  { t: '16 Okt 2026 08:47', u: 'Rina Marlina', a: 'Ubah', o: 'Tarif · Dipatiukur – Soekarno-Hatta', before: { tarif: 'Rp 140.000', berlaku_mulai: '01 Jan 2026' }, after: { tarif: 'Rp 150.000', berlaku_mulai: '01 Okt 2026' } },
-  { t: '15 Okt 2026 16:30', u: 'Rina Marlina', a: 'Tolak', o: 'Keberangkatan · BA 7025 TU (Padang - Painan · 16:00)', before: { status: 'dikirim', penumpang: 21 }, after: { status: 'draft', catatan: 'Jumlah penumpang tidak sesuai manifest' } },
-  { t: '15 Okt 2026 11:05', u: 'Budi Hartono', a: 'Tambah', o: 'Akun · Iwan Setiawan', before: {}, after: { peran: 'Sopir', aktif: 'ya' } },
-  { t: '14 Okt 2026 20:00', u: 'Sistem', a: 'Backup', o: 'Database DAMRI', before: {}, after: { status: 'Berhasil', ukuran: '48,2 MB' } },
-  { t: '14 Okt 2026 10:21', u: 'Budi Hartono', a: 'Nonaktifkan', o: 'Kendaraan · BA 7030 TU', before: { aktif: 'ya' }, after: { aktif: 'tidak' } },
-]
+export const SEED: Departure[] = []
+export const INCOMING: Departure[] = []
+export const AUDIT: any[] = []

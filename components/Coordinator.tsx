@@ -3,7 +3,6 @@
 
 import { useEffect, useRef, useState } from "react"
 import {
-  Archive,
   Camera,
   ClipboardCheck,
   Database,
@@ -24,7 +23,6 @@ import DashboardAnalitik from "./coordinator/DashboardAnalitik"
 import LaporanOperasional from "./coordinator/LaporanOperasional"
 import MasterData from "./coordinator/MasterData"
 import ManajemenAkun from "./coordinator/ManajemenAkun"
-import ArsipBackup from "./coordinator/ArsipBackup"
 import AuditLog from "./coordinator/AuditLog"
 import ProfilKoordinator from "./coordinator/ProfilKoordinator"
 import { supabase } from "@/lib/supabase"
@@ -68,23 +66,13 @@ export default function Coordinator({
         }
       } catch {}
     }
-    if (currentUser) {
-      return {
-        nama: currentUser.nama || "Koordinator",
-        email: currentUser.email || "koordinator@damri.co.id",
-        telepon: currentUser.telepon || "0812 3456 7890",
-        foto: currentUser.foto || PROFILE_PHOTO,
-      }
-    }
     return {
-      nama: "Rina Marlina",
-      email: "koordinator@damri.co.id",
-      telepon: "0812 3456 7890",
-      foto: PROFILE_PHOTO,
+      nama: currentUser?.nama || "Koordinator",
+      email: currentUser?.email || "",
+      telepon: currentUser?.telepon || "",
+      foto: currentUser?.foto || PROFILE_PHOTO,
     }
   })
-
-  const isDemoCoord = currentUser?.email === "koordinator@damri.co.id"
 
   useEffect(() => {
     if (currentUser) {
@@ -104,7 +92,7 @@ export default function Coordinator({
       }))
 
       // Ambil data profil terbaru dari Supabase (foto_url & telepon) lintas browser
-      if (currentUser.id && !isDemoCoord) {
+      if (currentUser.id) {
         supabase
           .from("profiles")
           .select("nama, telepon, foto_url")
@@ -113,7 +101,7 @@ export default function Coordinator({
           .then(({ data, error }) => {
             if (data && !error) {
               const foto = data.foto_url || PROFILE_PHOTO
-              const telepon = data.telepon || "0812 3456 7890"
+              const telepon = data.telepon || ""
               const nama = data.nama || currentUser.nama
               setProfile((p) => {
                 const next = { ...p, nama, telepon, foto }
@@ -128,7 +116,7 @@ export default function Coordinator({
           })
       }
     }
-  }, [currentUser, isDemoCoord])
+  }, [currentUser])
   const [profileDraft, setProfileDraft] = useState<CoordinatorProfile>(profile)
   const [password, setPassword] = useState("damri123")
   const [passwordForm, setPasswordForm] = useState({
@@ -175,7 +163,6 @@ export default function Coordinator({
     ["laporan", "Laporan / Ekspor", <FileSpreadsheet size={18} key="l" />],
     ["master", "Data Master", <Database size={18} key="m" />],
     ["akun", "Akun", <Users size={18} key="ak" />],
-    ["arsip", "Arsip & Backup", <Archive size={18} key="ar" />],
     ["audit", "Audit Log", <ScrollText size={18} key="au" />],
   ]
 
@@ -325,7 +312,6 @@ export default function Coordinator({
           )}
           {page === "master" && <MasterData toast={toast} currentUser={currentUser} />}
           {page === "akun" && <ManajemenAkun toast={toast} currentUser={currentUser} />}
-          {page === "arsip" && <ArsipBackup toast={toast} deps={deps} currentUser={currentUser} />}
           {page === "audit" && <AuditLog currentUser={currentUser} />}
           {page === "profil" && (
             <ProfilKoordinator
@@ -373,7 +359,7 @@ export default function Coordinator({
                   try {
                     const key = currentUser?.email ? "damri_coord_profile_" + currentUser.email : "damri_coord_profile"
                     localStorage.setItem(key, JSON.stringify(updated))
-                    if (!isDemoCoord && currentUser?.id) {
+                    if (currentUser?.id) {
                       const dbFoto = updated.foto && updated.foto !== PROFILE_PHOTO ? updated.foto : null
                       await supabase
                         .from("profiles")

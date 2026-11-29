@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AUDIT } from "@/lib/data"
 import { DateInput, Drawer, Empty, cx, inputCls } from "@/components/ui"
 import { Title, th, td, tableWrap } from "./shared"
 import { getAuditLogs, type AuditItem } from "@/lib/supabaseService"
@@ -11,8 +10,7 @@ interface Props {
 }
 
 export default function AuditLog({ currentUser }: Props) {
-  const isDemo = currentUser?.email === "koordinator@damri.co.id"
-  const [logs, setLogs] = useState<AuditItem[]>(isDemo ? AUDIT : [])
+  const [logs, setLogs] = useState<AuditItem[]>([])
   const [u, setU] = useState("")
   const [a, setA] = useState("")
   const [from, setFrom] = useState("")
@@ -20,12 +18,12 @@ export default function AuditLog({ currentUser }: Props) {
   const [open, setOpen] = useState<AuditItem | null>(null)
 
   useEffect(() => {
-    getAuditLogs(isDemo).then((res) => {
+    getAuditLogs().then((res) => {
       if (res) {
         setLogs(res)
       }
     })
-  }, [isDemo])
+  }, [])
 
   const getIsoDate = (x: AuditItem) => (x.rawTime ? x.rawTime.slice(0, 10) : "2026-10-" + x.t.slice(0, 2))
   const list = logs.filter(

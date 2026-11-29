@@ -33,7 +33,6 @@ export default function DetailKeberangkatan({
   onDeleteDraft,
   currentUser,
 }: Props) {
-  const isDemoDriver = currentUser?.email === "sopir@damri.co.id"
   const [d, setD] = useState(dep)
   const [tried, setTried] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -62,38 +61,6 @@ export default function DetailKeberangkatan({
     let active = true
 
     async function loadTarifDanPenumpang() {
-      if (isDemoDriver) {
-        const jObj = jalur(d.jalurId)
-        if (jObj && active) {
-          setD((prev) => ({
-            ...prev,
-            kmTempuh: prev.kmTempuh != null && Number(prev.kmTempuh) > 0 ? prev.kmTempuh : (jObj.kmTempuh ?? prev.kmTempuh),
-            kmEmpty: prev.kmEmpty != null ? prev.kmEmpty : (jObj.kmEmpty ?? prev.kmEmpty),
-          }))
-        }
-        const demoTarifs: Record<string, TarifItem[]> = {
-          j1: [{ id: "umum", nama: "Umum", tarif: 140000 }],
-          j2: [{ id: "umum", nama: "Umum", tarif: 150000 }],
-          j5: [{ id: "umum", nama: "Umum", tarif: 80000 }],
-        }
-        const matched = demoTarifs[d.jalurId] || []
-        if (active) {
-          setTarifItems(matched)
-          setPaxCounts((prev) => {
-            const next = { ...prev }
-            for (const it of matched) {
-              if (next[it.id] === undefined) {
-                if (it.id === "umum") next[it.id] = dep.penumpang ?? null
-                else if (it.id === "pm") next[it.id] = dep.pm ?? null
-                else next[it.id] = null
-              }
-            }
-            return next
-          })
-        }
-        return
-      }
-
       try {
         const [paxsRes, tjRes, jalRes] = await Promise.all([
           supabase.from("jenis_penumpang").select("*").order("created_at"),
@@ -192,7 +159,7 @@ export default function DetailKeberangkatan({
     return () => {
       active = false
     }
-  }, [d.jalurId, dep.passengerCounts, dep.penumpang, dep.pm, isDemoDriver])
+  }, [d.jalurId, dep.passengerCounts, dep.penumpang, dep.pm])
 
   // Hitung total pendapatan (jalur/segmen yang belum ada tarifnya di data master bernilai 0)
   const totalPaxRevenue = tarifItems.reduce((acc, it) => {

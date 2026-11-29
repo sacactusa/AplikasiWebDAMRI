@@ -34,39 +34,21 @@ const getTodayReal = () => {
 }
 
 export default function MasterData({ toast, currentUser }: Props) {
-  const isDemo = currentUser?.email === "koordinator@damri.co.id"
   const [tab, setTab] = useState<"Segmen" | "Jalur" | "Tarif" | "Kendaraan" | "Penumpang">(
     "Segmen",
   )
   const [q, setQ] = useState("")
-  const [segs, setSegs] = useState<Segment[]>(isDemo ? SEGMENTS : [])
-  const [jals, setJals] = useState<Jalur[]>(isDemo ? JALUR : [])
-  const [vehs, setVehs] = useState<Vehicle[]>(isDemo ? VEHICLES : [])
-  const [paxs, setPaxs] = useState<JenisPenumpang[]>(isDemo ? JENIS_PENUMPANG : [])
-  const [tarifs, setTarifs] = useState<Tarif[]>(
-    isDemo
-      ? [
-          ...JALUR.filter((j) => j.tarif).map((j) => ({
-            jalurId: j.id,
-            tarif: j.tarif,
-            mulai: "2026-10-01",
-            jenisPenumpangId: "umum",
-            jenisPenumpangNama: "Umum",
-          })),
-          { jalurId: "j1", tarif: 140000, mulai: "2026-01-01", jenisPenumpangId: "umum", jenisPenumpangNama: "Umum" },
-          { jalurId: "j2", tarif: 150000, mulai: "2026-01-01", jenisPenumpangId: "umum", jenisPenumpangNama: "Umum" },
-          { jalurId: "j5", tarif: 80000, mulai: "2025-07-01", jenisPenumpangId: "umum", jenisPenumpangNama: "Umum" },
-        ]
-      : [],
-  )
-  const [loading, setLoading] = useState(!isDemo)
+  const [segs, setSegs] = useState<Segment[]>([])
+  const [jals, setJals] = useState<Jalur[]>([])
+  const [vehs, setVehs] = useState<Vehicle[]>([])
+  const [paxs, setPaxs] = useState<JenisPenumpang[]>([])
+  const [tarifs, setTarifs] = useState<Tarif[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (isDemo) return
-
     setLoading(true)
     Promise.all([
-      getMasterData(false).then((m) => {
+      getMasterData().then((m) => {
         setSegs(m.segments || [])
         setJals(m.jalurList || [])
         setVehs(m.vehicles || [])
@@ -95,7 +77,7 @@ export default function MasterData({ toast, currentUser }: Props) {
     ]).finally(() => {
       setLoading(false)
     })
-  }, [isDemo])
+  }, [])
   const [form, setForm] = useState<null | Record<string, string>>(null)
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null)
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null)
@@ -135,8 +117,6 @@ export default function MasterData({ toast, currentUser }: Props) {
       ),
     )
     toast(item.aktif ? "Dinonaktifkan" : "Diaktifkan kembali")
-
-    if (isDemo) return
 
     try {
       if (tab === "Segmen") {
@@ -214,43 +194,6 @@ export default function MasterData({ toast, currentUser }: Props) {
   const confirmDelete = async () => {
     if (!deleteTarget) return
     const target = deleteTarget
-
-    if (isDemo) {
-      if (target.type === "Segmen") {
-        const segId = target.id
-        const segRawId = target.extra?.rawId
-        const matchingJalurIds = jals
-          .filter((j) => j.segmentId === segId || (segRawId && j.segmentId === segRawId))
-          .map((j) => j.id)
-
-        setSegs((p) => p.filter((s) => s.id !== segId && (!segRawId || s.rawId !== segRawId)))
-        setJals((p) =>
-          p.filter(
-            (j) =>
-              !matchingJalurIds.includes(j.id) &&
-              j.segmentId !== segId &&
-              (!segRawId || j.segmentId !== segRawId),
-          ),
-        )
-        setTarifs((p) => p.filter((t) => !matchingJalurIds.includes(t.jalurId)))
-      } else if (target.type === "Jalur") {
-        setJals((p) => p.filter((j) => j.id !== target.id))
-        setTarifs((p) => p.filter((t) => t.jalurId !== target.id))
-      } else if (target.type === "Kendaraan") {
-        setVehs((p) => p.filter((v) => v.cb !== target.id && v.plat !== target.id))
-      } else if (target.type === "Penumpang") {
-        setPaxs((p) => p.filter((x) => x.id !== target.id && x.nama !== target.name))
-      } else if (target.type === "Tarif") {
-        setTarifs((p) =>
-          target.extra?.id
-            ? p.filter((t) => t.id !== target.extra.id)
-            : p.filter((_, idx) => idx !== target.extra?.index),
-        )
-      }
-      toast(`${target.type} '${target.name}' berhasil dihapus`)
-      setDeleteTarget(null)
-      return
-    }
 
     try {
       if (target.type === "Segmen") {
@@ -543,23 +486,6 @@ export default function MasterData({ toast, currentUser }: Props) {
         return
       }
 
-      if (isDemo) {
-        if (editId) {
-          setSegs((p) =>
-            p.map((x) =>
-              x.id === editId || (editRawId && x.rawId === editRawId)
-                ? { ...x, nama, aktif: isAktif }
-                : x,
-            ),
-          )
-        } else {
-          setSegs((p) => [...p, { id: kode, nama, kontrak: false, aktif: isAktif }])
-        }
-        setForm(null)
-        toast("Segmen berhasil disimpan")
-        return
-      }
-
       try {
         const { data: dbSegs } = await supabase.from("segmen").select("id, nama")
         if (
@@ -725,32 +651,6 @@ export default function MasterData({ toast, currentUser }: Props) {
         return
       }
 
-      if (isDemo) {
-        if (editId) {
-          setJals((p) =>
-            p.map((x) =>
-              x.id === editId ? { ...x, nama, segmentId: segmentKode, kmTempuh, kmEmpty } : x,
-            ),
-          )
-        } else {
-          setJals((p) => [
-            ...p,
-            {
-              id: "j_" + Date.now(),
-              nama,
-              segmentId: segmentKode,
-              tarif: 0,
-              aktif: true,
-              kmTempuh,
-              kmEmpty,
-            },
-          ])
-        }
-        setForm(null)
-        toast("Jalur berhasil disimpan")
-        return
-      }
-
       try {
         let segId: string | undefined
         const segObj = segs.find((s) => s.id === segmentKode)
@@ -898,62 +798,58 @@ export default function MasterData({ toast, currentUser }: Props) {
         return
       }
 
-      // 2. Validasi duplikasi di Supabase jika bukan demo
-      if (!isDemo) {
-        const { data: dbVehs } = await supabase.from("kendaraan").select("id, plat")
-        if (dbVehs) {
-          const isDupInDb = dbVehs.some((v) => {
-            if (rawId && v.id === rawId) return false
-            if (oldPlat && cleanPlat(v.plat) === cleanPlat(oldPlat)) return false
-            if (editId && (v.id === editId || v.plat === editId)) return false
-            return cleanPlat(v.plat) === cleanPlat(plat)
-          })
-          if (isDupInDb) {
-            toast(`gagal menyimpan "${plat}" karena sudah tersedia`)
-            return
-          }
+      // 2. Validasi duplikasi di Supabase
+      const { data: dbVehs } = await supabase.from("kendaraan").select("id, plat")
+      if (dbVehs) {
+        const isDupInDb = dbVehs.some((v) => {
+          if (rawId && v.id === rawId) return false
+          if (oldPlat && cleanPlat(v.plat) === cleanPlat(oldPlat)) return false
+          if (editId && (v.id === editId || v.plat === editId)) return false
+          return cleanPlat(v.plat) === cleanPlat(plat)
+        })
+        if (isDupInDb) {
+          toast(`gagal menyimpan "${plat}" karena sudah tersedia`)
+          return
         }
       }
 
       // 3. Simpan perubahan ke Supabase & update local state
       if (editId || rawId) {
-        if (!isDemo) {
-          let updateQuery
-          if (rawId && UUID_REGEX.test(rawId)) {
+        let updateQuery
+        if (rawId && UUID_REGEX.test(rawId)) {
+          updateQuery = supabase
+            .from("kendaraan")
+            .update({ plat, updated_at: new Date().toISOString() })
+            .eq("id", rawId)
+        } else if (oldPlat) {
+          const { data: found } = await supabase
+            .from("kendaraan")
+            .select("id")
+            .eq("plat", oldPlat)
+            .limit(1)
+          if (found?.[0]?.id) {
             updateQuery = supabase
               .from("kendaraan")
               .update({ plat, updated_at: new Date().toISOString() })
-              .eq("id", rawId)
-          } else if (oldPlat) {
-            const { data: found } = await supabase
-              .from("kendaraan")
-              .select("id")
-              .eq("plat", oldPlat)
-              .limit(1)
-            if (found?.[0]?.id) {
-              updateQuery = supabase
-                .from("kendaraan")
-                .update({ plat, updated_at: new Date().toISOString() })
-                .eq("id", found[0].id)
-            } else {
-              updateQuery = supabase
-                .from("kendaraan")
-                .update({ plat, updated_at: new Date().toISOString() })
-                .eq("plat", oldPlat)
-            }
+              .eq("id", found[0].id)
           } else {
             updateQuery = supabase
               .from("kendaraan")
               .update({ plat, updated_at: new Date().toISOString() })
-              .eq("plat", editId)
+              .eq("plat", oldPlat)
           }
+        } else {
+          updateQuery = supabase
+            .from("kendaraan")
+            .update({ plat, updated_at: new Date().toISOString() })
+            .eq("plat", editId)
+        }
 
-          const { error: updateErr } = await updateQuery
-          if (updateErr) {
-            console.error("Gagal mengubah kendaraan di Supabase:", updateErr)
-            toast(`Gagal menyimpan kendaraan: ${updateErr.message}`)
-            return
-          }
+        const { error: updateErr } = await updateQuery
+        if (updateErr) {
+          console.error("Gagal mengubah kendaraan di Supabase:", updateErr)
+          toast(`Gagal menyimpan kendaraan: ${updateErr.message}`)
+          return
         }
 
         setVehs((p) =>
@@ -967,28 +863,24 @@ export default function MasterData({ toast, currentUser }: Props) {
           }),
         )
       } else {
-        let insertedId: string | undefined
-        if (!isDemo) {
-          const { data: insData, error: insErr } = await supabase
-            .from("kendaraan")
-            .insert({ plat, aktif: true })
-            .select("id")
-            .single()
+        const { data: insData, error: insErr } = await supabase
+          .from("kendaraan")
+          .insert({ plat, aktif: true })
+          .select("id")
+          .single()
 
-          if (insErr) {
-            console.error("Gagal menambah kendaraan di Supabase:", insErr)
-            toast(`Gagal menyimpan kendaraan: ${insErr.message}`)
-            return
-          }
-          insertedId = insData?.id
+        if (insErr) {
+          console.error("Gagal menambah kendaraan di Supabase:", insErr)
+          toast(`Gagal menyimpan kendaraan: ${insErr.message}`)
+          return
         }
+        const insertedId = insData?.id
 
         setVehs((p) => [...p, { cb: plat, plat, aktif: true, rawId: insertedId }])
       }
 
       setForm(null)
       toast("Kendaraan berhasil disimpan")
-      if (isDemo) return
 
       logAudit({
         user_nama: userNama,
@@ -1036,28 +928,6 @@ export default function MasterData({ toast, currentUser }: Props) {
       })
       if (isDupTarif) {
         toast(`gagal menyimpan "${jalurNama}" karena sudah tersedia`)
-        return
-      }
-
-      if (isDemo) {
-        if (editId || prevJalurId) {
-          setTarifs((p) =>
-            p.map((t) =>
-              (editId && t.id === editId) ||
-              (!editId && t.jalurId === prevJalurId && t.mulai === prevMulai)
-                ? { ...t, jalurId, tarif, mulai, jenisPenumpangId, jenisPenumpangNama }
-                : t,
-            ),
-          )
-        } else {
-          setTarifs((p) => [
-            { id: "t_" + Date.now(), jalurId, tarif, mulai, jenisPenumpangId, jenisPenumpangNama },
-            ...p,
-          ])
-        }
-        setJals((p) => p.map((j) => (j.id === jalurId ? { ...j, tarif } : j)))
-        setForm(null)
-        toast("Tarif berhasil disimpan")
         return
       }
 
@@ -1210,21 +1080,6 @@ export default function MasterData({ toast, currentUser }: Props) {
       )
       if (isDupPax) {
         toast(`gagal menyimpan "${nama}" karena sudah tersedia`)
-        return
-      }
-
-      if (isDemo) {
-        if (editId) {
-          setPaxs((p) =>
-            p.map((x) =>
-              x.id === editId ? { ...x, nama, aktif: isAktif } : x,
-            ),
-          )
-        } else {
-          setPaxs((p) => [...p, { id: "pax_" + Date.now(), nama, aktif: isAktif }])
-        }
-        setForm(null)
-        toast("Jenis penumpang berhasil disimpan")
         return
       }
 

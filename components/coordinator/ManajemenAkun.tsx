@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { supabase } from "@/lib/supabase"
 import { logAudit } from "@/lib/supabaseService"
 import { Plus, ChevronDown, KeyRound, UserX, UserCheck, Trash2, ShieldCheck, User, UserCog } from "lucide-react"
-import { DRIVERS } from "@/lib/data"
 import { Btn, Dialog, Field, cx, inputCls } from "@/components/ui"
 import { Title, th, td, tableWrap } from "./shared"
 
@@ -14,41 +13,9 @@ interface Props {
 }
 
 export default function ManajemenAkun({ toast, currentUser }: Props) {
-  const isDemo = currentUser?.email === "koordinator@damri.co.id"
-  const [users, setUsers] = useState(
-    isDemo
-      ? [
-          {
-            n: "Rina Marlina",
-            e: "rina.marlina@damri.co.id",
-            p: "Koordinator/Admin",
-            a: true,
-          },
-          {
-            n: "Budi Hartono",
-            e: "budi.hartono@damri.co.id",
-            p: "Koordinator/Admin",
-            a: true,
-          },
-          ...DRIVERS.map((d) => ({
-            n: d,
-            e: d.toLowerCase().replace(" ", ".") + "@damri.co.id",
-            p: "Sopir",
-            a: true,
-          })),
-          {
-            n: "Cecep Hidayat",
-            e: "cecep.hidayat@damri.co.id",
-            p: "Sopir",
-            a: false,
-          },
-        ]
-      : [],
-  )
+  const [users, setUsers] = useState<Array<{ n: string; e: string; p: string; a: boolean }>>([])
 
   useEffect(() => {
-    if (isDemo) return
-
     supabase
       .from("profiles")
       .select("*")
@@ -65,7 +32,7 @@ export default function ManajemenAkun({ toast, currentUser }: Props) {
           )
         }
       })
-  }, [isDemo])
+  }, [])
 
   const [add, setAdd] = useState(false)
   const [nu, setNu] = useState({ n: "", e: "", p: "Sopir" })
@@ -261,7 +228,6 @@ export default function ManajemenAkun({ toast, currentUser }: Props) {
                               } else {
                                 setUsers((p) => p.map((x, k) => (k === i ? { ...x, a: true } : x)))
                                 toast(`Akun ${u.n} berhasil diaktifkan kembali`)
-                                if (isDemo) return
                                 try {
                                   await supabase.from("profiles").update({ aktif: true }).eq("email", u.e)
                                   await logAudit({
@@ -346,7 +312,6 @@ export default function ManajemenAkun({ toast, currentUser }: Props) {
                 setNu({ n: "", e: "", p: "Sopir" })
                 setAdd(false)
                 toast("Akun ditambahkan")
-                if (isDemo) return
 
                 const targetRole = nu.p.includes("Koordinator") ? "koordinator" : "sopir"
                 await supabase.auth.signUp({
@@ -426,11 +391,6 @@ export default function ManajemenAkun({ toast, currentUser }: Props) {
                     x.e === target.e ? { ...x, p: newRoleText } : x,
                   ),
                 )
-                if (isDemo) {
-                  toast(`Peran ${target.n} berhasil diubah menjadi ${newRoleText}`)
-                  setRoleTarget(null)
-                  return
-                }
 
                 try {
                   await supabase
@@ -517,7 +477,7 @@ export default function ManajemenAkun({ toast, currentUser }: Props) {
                 const targetEmail = reset
                 setReset(null)
                 toast("Tautan reset dikirim ke " + targetEmail)
-                if (!isDemo && targetEmail) {
+                if (targetEmail) {
                   try {
                     await supabase.auth.resetPasswordForEmail(targetEmail).catch(() => {})
                   } catch {}
@@ -553,7 +513,6 @@ export default function ManajemenAkun({ toast, currentUser }: Props) {
                   )
                   toast(`Akun ${target.n} dinonaktifkan`)
                   setDeactivateTarget(null)
-                  if (isDemo) return
 
                   try {
                     await supabase.from("profiles").update({ aktif: false }).eq("email", target.e)
@@ -598,12 +557,6 @@ export default function ManajemenAkun({ toast, currentUser }: Props) {
               onClick={async () => {
                 if (deleteTarget) {
                   const target = deleteTarget
-                  if (isDemo) {
-                    setUsers((p) => p.filter((x) => x.e !== target.e))
-                    toast(`Akun ${target.n} berhasil dihapus`)
-                    setDeleteTarget(null)
-                    return
-                  }
 
                   try {
                     const { error } = await supabase

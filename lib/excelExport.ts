@@ -66,49 +66,4 @@ export async function exportLaporanAK15(
   }
 }
 
-/**
- * Ekspor Arsip Bulanan ke format Excel (.xlsx) dengan susunan Data Master dan ALL BORDERS
- */
-export async function exportArsipBulanan(
-  monthLabel: string,
-  deps: Departure[],
-  segments: Segment[] = SEGMENTS,
-  jalurList: Jalur[] = JALUR,
-) {
-  const cleanMonth = monthLabel.replace(/[\/\\?%*:|"<>]/g, "_")
-  const fileName = `Arsip_Operasional_DAMRI_${cleanMonth}.xlsx`
 
-  try {
-    const res = await fetch("/api/export-excel", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        departures: deps,
-        startDate: "",
-        endDate: "",
-        segments,
-        jalurList,
-      }),
-    })
-
-    if (res.ok) {
-      const blob = await res.blob()
-      downloadBlob(blob, fileName)
-      return
-    }
-  } catch (apiErr) {
-    console.warn("Gagal via /api/export-excel, fallback client-side ExcelJS:", apiErr)
-  }
-
-  try {
-    const wb = await createDamriExcelWorkbook(deps, "", "", segments, jalurList)
-    const arrayBuffer = await wb.xlsx.writeBuffer()
-    const blob = new Blob([arrayBuffer], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    })
-    downloadBlob(blob, fileName)
-  } catch (err: any) {
-    console.error("Gagal mengekspor arsip bulanan:", err)
-    alert("Gagal mengunduh arsip Excel: " + (err?.message || "Kesalahan tidak diketahui"))
-  }
-}

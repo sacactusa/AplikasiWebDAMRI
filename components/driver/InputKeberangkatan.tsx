@@ -24,8 +24,7 @@ export default function InputKeberangkatan({
   driverName,
   currentUser,
 }: Props) {
-  const isDemoDriver = currentUser?.email === "sopir@damri.co.id"
-  const currentDriver = driverName || (isDemoDriver ? ME : "Sopir")
+  const currentDriver = driverName || currentUser?.nama || "Sopir"
   // Tanggal hari ini real-time (format YYYY-MM-DD sesuai zona waktu lokal perangkat/browser pengguna)
   const getTodayLocal = () => {
     const d = new Date()
@@ -40,12 +39,12 @@ export default function InputKeberangkatan({
     const now = new Date()
     return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
   })
-  const [segments, setSegments] = useState<Segment[]>(isDemoDriver ? SEGMENTS : [])
-  const [jalurList, setJalurList] = useState<Jalur[]>(isDemoDriver ? JALUR : [])
-  const [vehicles, setVehicles] = useState<Vehicle[]>(isDemoDriver ? VEHICLES : [])
+  const [segments, setSegments] = useState<Segment[]>([])
+  const [jalurList, setJalurList] = useState<Jalur[]>([])
+  const [vehicles, setVehicles] = useState<Vehicle[]>([])
 
-  const [segmentId, setSegmentId] = useState(isDemoDriver ? "bandara" : "")
-  const [jalurId, setJalurId] = useState(isDemoDriver ? "j1" : "")
+  const [segmentId, setSegmentId] = useState("")
+  const [jalurId, setJalurId] = useState("")
   const [veh, setVeh] = useState("")
   const [dup, setDup] = useState(false)
   const [tried, setTried] = useState(false)
@@ -53,7 +52,7 @@ export default function InputKeberangkatan({
 
   // Ambil data master terkini dari Supabase
   useEffect(() => {
-    getMasterData(isDemoDriver).then((m) => {
+    getMasterData().then((m) => {
       setSegments(m.segments || [])
       if (m.segments?.length) {
         setSegmentId((prev) => m.segments.find((s) => s.id === prev)?.id || m.segments[0].id)
@@ -66,7 +65,7 @@ export default function InputKeberangkatan({
         setVeh((prev) => prev || m.vehicles.find((v) => v.aktif)?.plat || "")
       }
     })
-  }, [isDemoDriver])
+  }, [])
 
   const jalurOpts = useMemo(() => {
     const segObj = segments.find((s) => s.id === segmentId || s.rawId === segmentId)

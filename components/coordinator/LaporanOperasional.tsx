@@ -17,11 +17,10 @@ interface Props {
 }
 
 export default function LaporanOperasional({ deps, toast, currentUser }: Props) {
-  const isDemo = currentUser?.email === "koordinator@damri.co.id"
   const r = useRange("harian")
   const [busy, setBusy] = useState(false)
-  const [segments, setSegments] = useState<Segment[]>(isDemo ? SEGMENTS : [])
-  const [jalurList, setJalurList] = useState<Jalur[]>(isDemo ? JALUR : [])
+  const [segments, setSegments] = useState<Segment[]>([])
+  const [jalurList, setJalurList] = useState<Jalur[]>([])
 
   // Cari tanggal keberangkatan terbaru yang sudah disetujui
   const latestDataDate = useMemo(() => {
@@ -48,11 +47,11 @@ export default function LaporanOperasional({ deps, toast, currentUser }: Props) 
   }, [latestDataDate, deps, r])
 
   useEffect(() => {
-    getMasterData(isDemo).then((m) => {
+    getMasterData().then((m) => {
       setSegments(m.segments || [])
       setJalurList(m.jalurList || [])
     })
-  }, [isDemo])
+  }, [])
   const approved = deps.filter(
     (d) =>
       d.status === "disetujui" &&

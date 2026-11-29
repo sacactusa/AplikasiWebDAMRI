@@ -9,19 +9,6 @@ import { supabase } from "@/lib/supabase"
 const busDamriPutih = "/assets/bus-damri-putih.jpg"
 type Role = "sopir" | "koordinator" | null
 
-interface Account {
-  nama: string
-  role: Exclude<Role, null>
-  pw: string
-}
-const ACCOUNTS: Record<string, Account> = {
-  "sopir@damri.co.id": { nama: "Asep Suryana", role: "sopir", pw: "damri123" },
-  "koordinator@damri.co.id": {
-    nama: "Rina Marlina",
-    role: "koordinator",
-    pw: "damri123",
-  },
-}
 const KODE_KOORDINATOR = "DAMRI-KOORD"
 const ROLES = {
   sopir: {
@@ -71,18 +58,7 @@ export default function FormLogin({
     e.preventDefault()
     const cleanEmail = email.trim().toLowerCase()
 
-    // 1. Cek akun demo lokal
-    const local = ACCOUNTS[cleanEmail]
-    if (local && local.pw === pw) {
-      if (local.role !== role) {
-        return setError(
-          `Akun ini terdaftar sebagai ${ROLES[local.role].label}. Ganti pilihan peran di atas.`,
-        )
-      }
-      return onLogin(local.role, { nama: local.nama, email: cleanEmail })
-    }
-
-    // 2. Autentikasi dengan Supabase Auth
+    // Autentikasi langsung dengan Supabase Auth
     setLoading(true)
     setError("")
     try {
@@ -129,8 +105,6 @@ export default function FormLogin({
   const submitDaftar = async (e: React.FormEvent) => {
     e.preventDefault()
     const cleanEmail = email.trim().toLowerCase()
-    if (ACCOUNTS[cleanEmail])
-      return setError("Email ini sudah terdaftar. Silakan masuk.")
     if (pw.length < 6) return setError("Kata sandi minimal 6 karakter.")
     if (pw !== pw2) return setError("Konfirmasi kata sandi tidak sama.")
     if (role === "koordinator") {
@@ -170,9 +144,6 @@ export default function FormLogin({
         return setError(authErr.message || "Gagal mendaftarkan akun di database.")
       }
 
-      // Simpan ke in-memory ACCOUNTS
-      ACCOUNTS[cleanEmail] = { nama: nama.trim(), role, pw }
-
       // Catat ke audit_log
       await logAudit({
         user_nama: nama.trim(),
@@ -191,12 +162,7 @@ export default function FormLogin({
       setPw2("")
     } catch (err: any) {
       setLoading(false)
-      ACCOUNTS[cleanEmail] = { nama: nama.trim(), role, pw }
-      setInfo("Akun berhasil dibuat. Silakan masuk.")
-      setStep("masuk")
-      setError("")
-      setPw("")
-      setPw2("")
+      return setError(err?.message || "Gagal mendaftarkan akun.")
     }
   }
 
