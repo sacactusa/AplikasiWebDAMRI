@@ -299,13 +299,13 @@ export default function DetailKeberangkatan({
   )
 
   return (
-    <>
+    <div className="md:mx-auto md:max-w-4xl md:overflow-hidden md:rounded-2xl md:border md:border-line md:bg-white md:shadow-sm">
       <TopBar
         title={isRevision ? "Perbaikan Keberangkatan" : ro ? "Detail Keberangkatan" : "Isi Hasil"}
         onBack={onBack}
         detail
       />
-      <div ref={ref} className="space-y-4 px-5 py-5">
+      <div ref={ref} className="space-y-4 px-5 py-5 md:space-y-5 md:p-6">
         {isRevision && (
           <div className="rounded-2xl border border-red-300 bg-red-50/90 p-4 shadow-xs">
             <div className="flex items-center gap-2 text-sm font-bold text-red-900">
@@ -340,123 +340,129 @@ export default function DetailKeberangkatan({
           </p>
         )}
 
-        {/* 1 · Penumpang - Dinamis sesuai jenis penumpang pada segmen & jalur */}
-        {card(
-          "1 · Penumpang",
-          <>
-            {tarifItems.length > 0 ? (
-              tarifItems.map((item) => {
-                const val = paxCounts[item.id]
-                const labelText = item.nama.toLowerCase().startsWith("penumpang")
-                  ? item.nama
-                  : `Penumpang ${item.nama}`
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start md:gap-5">
+          <div className="space-y-4">
+            {/* 1 · Penumpang - Dinamis sesuai jenis penumpang pada segmen & jalur */}
+            {card(
+              "1 · Penumpang",
+              <>
+                {tarifItems.length > 0 ? (
+                  tarifItems.map((item) => {
+                    const val = paxCounts[item.id]
+                    const labelText = item.nama.toLowerCase().startsWith("penumpang")
+                      ? item.nama
+                      : `Penumpang ${item.nama}`
 
-                return (
-                  <Field
-                    key={item.id}
-                    label={
-                      <div className="flex items-center justify-between">
-                        <span>{labelText}</span>
-                        <span className="text-xs font-normal text-mute">
-                          Tarif: {rupiah(item.tarif || 0)}
-                        </span>
-                      </div>
-                    }
-                  >
-                    <NumInput
-                      value={val ?? null}
-                      onChange={(v) => handlePaxCountChange(item.id, v)}
-                      suffix="orang"
-                      disabled={ro}
-                    />
-                  </Field>
-                )
-              })
-            ) : (
-              <div className="rounded-xl border border-dashed border-line bg-wash/60 p-4 text-center">
-                <p className="text-xs font-medium text-mute">
-                  Belum ada jenis penumpang yang diatur untuk jalur ini pada Data Master Tarif.
-                </p>
-              </div>
+                    return (
+                      <Field
+                        key={item.id}
+                        label={
+                          <div className="flex items-center justify-between">
+                            <span>{labelText}</span>
+                            <span className="text-xs font-normal text-mute">
+                              Tarif: {rupiah(item.tarif || 0)}
+                            </span>
+                          </div>
+                        }
+                      >
+                        <NumInput
+                          value={val ?? null}
+                          onChange={(v) => handlePaxCountChange(item.id, v)}
+                          suffix="orang"
+                          disabled={ro}
+                        />
+                      </Field>
+                    )
+                  })
+                ) : (
+                  <div className="rounded-xl border border-dashed border-line bg-wash/60 p-4 text-center">
+                    <p className="text-xs font-medium text-mute">
+                      Belum ada jenis penumpang yang diatur untuk jalur ini pada Data Master Tarif.
+                    </p>
+                  </div>
+                )}
+              </>,
             )}
-          </>,
-        )}
 
-        {/* 2 · Pendapatan */}
-        {card(
-          "2 · Pendapatan",
-          <>
-            {num("Subsidi", "subsidi", { money: true, locked: s.kontrak })}
-            {num("Bagasi", "bagasi", { money: true })}
-          </>,
-        )}
-
-        {/* 3 · Total Pendapatan */}
-        {card(
-          "3 · Total Pendapatan",
-          <>
-            <div className="space-y-2.5 text-sm">
-              <div className="flex justify-between items-center py-1 border-b border-line/50">
-                <span className="text-mute">Pendapatan tiket</span>
-                <span className="num font-semibold text-ink">{rupiah(revenueFromPassengers)}</span>
-              </div>
-              <div className="flex justify-between items-center py-1 border-b border-line/50">
-                <span className="text-mute">Subsidi</span>
-                <span className="num font-semibold text-ink">{rupiah(d.subsidi ?? 0)}</span>
-              </div>
-              <div className="flex justify-between items-center py-1 border-b border-line/50">
-                <span className="text-mute">Bagasi</span>
-                <span className="num font-semibold text-ink">{rupiah(d.bagasi ?? 0)}</span>
-              </div>
-              <div className="flex justify-between items-baseline pt-2">
-                <span className="text-sm font-bold text-ink">Total pendapatan</span>
-                <span className="num text-xl font-bold text-navy">
-                  {rupiah((revenueFromPassengers || 0) + (d.subsidi ?? 0) + (d.bagasi ?? 0))}
-                </span>
-              </div>
-            </div>
-          </>,
-        )}
-
-        {!ro && (
-          <div className="space-y-3 pt-2">
-            {offline && (
-              <p className="text-center text-xs font-medium text-red-700">
-                Tidak ada koneksi — simpan dan kirim dinonaktifkan.
-              </p>
-            )}
-            <Btn className="h-12 w-full" disabled={offline || submitting} onClick={send}>
-              {submitting ? "Mengirim ke koordinator..." : isRevision ? "Kirim Ulang ke Koordinator" : "Kirim"}
-              <ChevronRight size={18} />
-            </Btn>
-            {tried && hasErrors && (
-              <p className="text-center text-xs text-red-600">
-                Kolom wajib belum terisi lengkap.
-              </p>
-            )}
-            {!isRevision && dep.status === "draft" && (
-              <Btn
-                variant="outline"
-                className="h-12 w-full"
-                disabled={offline || submitting}
-                onClick={() => onSave(prepare())}
-              >
-                Simpan Draft
-              </Btn>
-            )}
-            {!isRevision && d.status === "draft" && onDeleteDraft && (
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => setConfirmDelete(true)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50/70 text-xs font-semibold text-red-600 transition hover:bg-red-100 active:scale-98 cursor-pointer disabled:opacity-50"
-              >
-                <Trash2 size={15} />
-                <span>Hapus Draft</span>
-              </button>
+            {/* 2 · Pendapatan */}
+            {card(
+              "2 · Pendapatan",
+              <>
+                {num("Subsidi", "subsidi", { money: true, locked: s.kontrak })}
+                {num("Bagasi", "bagasi", { money: true })}
+              </>,
             )}
           </div>
-        )}
+
+          <div className="space-y-4">
+            {/* 3 · Total Pendapatan */}
+            {card(
+              "3 · Total Pendapatan",
+              <>
+                <div className="space-y-2.5 text-sm">
+                  <div className="flex justify-between items-center py-1 border-b border-line/50">
+                    <span className="text-mute">Pendapatan tiket</span>
+                    <span className="num font-semibold text-ink">{rupiah(revenueFromPassengers)}</span>
+                  </div>
+                  <div className="flex justify-between items-center py-1 border-b border-line/50">
+                    <span className="text-mute">Subsidi</span>
+                    <span className="num font-semibold text-ink">{rupiah(d.subsidi ?? 0)}</span>
+                  </div>
+                  <div className="flex justify-between items-center py-1 border-b border-line/50">
+                    <span className="text-mute">Bagasi</span>
+                    <span className="num font-semibold text-ink">{rupiah(d.bagasi ?? 0)}</span>
+                  </div>
+                  <div className="flex justify-between items-baseline pt-2">
+                    <span className="text-sm font-bold text-ink">Total pendapatan</span>
+                    <span className="num text-xl font-bold text-navy">
+                      {rupiah((revenueFromPassengers || 0) + (d.subsidi ?? 0) + (d.bagasi ?? 0))}
+                    </span>
+                  </div>
+                </div>
+              </>,
+            )}
+
+            {!ro && (
+              <div className="space-y-3 pt-2 md:pt-0">
+                {offline && (
+                  <p className="text-center text-xs font-medium text-red-700">
+                    Tidak ada koneksi — simpan dan kirim dinonaktifkan.
+                  </p>
+                )}
+                <Btn className="h-12 w-full" disabled={offline || submitting} onClick={send}>
+                  {submitting ? "Mengirim ke koordinator..." : isRevision ? "Kirim Ulang ke Koordinator" : "Kirim"}
+                  <ChevronRight size={18} />
+                </Btn>
+                {tried && hasErrors && (
+                  <p className="text-center text-xs text-red-600">
+                    Kolom wajib belum terisi lengkap.
+                  </p>
+                )}
+                {!isRevision && dep.status === "draft" && (
+                  <Btn
+                    variant="outline"
+                    className="h-12 w-full"
+                    disabled={offline || submitting}
+                    onClick={() => onSave(prepare())}
+                  >
+                    Simpan Draft
+                  </Btn>
+                )}
+                {!isRevision && d.status === "draft" && onDeleteDraft && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => setConfirmDelete(true)}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50/70 text-xs font-semibold text-red-600 transition hover:bg-red-100 active:scale-98 cursor-pointer disabled:opacity-50"
+                  >
+                    <Trash2 size={15} />
+                    <span>Hapus Draft</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       <Dialog
@@ -485,6 +491,6 @@ export default function DetailKeberangkatan({
           Apakah Anda yakin ingin menghapus draft keberangkatan ini? Tindakan ini hanya berlaku untuk status draft dan tidak dapat dibatalkan.
         </p>
       </Dialog>
-    </>
+    </div>
   )
 }

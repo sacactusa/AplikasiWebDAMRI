@@ -52,7 +52,7 @@ export function TopBar({
   return (
     <header
       className={cx(
-        "sticky top-0 z-20 flex items-center gap-2 border-b border-line px-3 py-3 shadow-md backdrop-blur-md",
+        "sticky top-0 z-20 flex items-center gap-2 border-b border-line px-3 py-3 shadow-md backdrop-blur-md md:static md:bg-white md:px-6 md:py-4 md:shadow-none",
         detail ? "bg-white/30" : "bg-white/55",
       )}
     >

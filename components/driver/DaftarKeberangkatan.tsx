@@ -71,9 +71,9 @@ export default function DaftarKeberangkatan({ mine, nama, foto, onOpen, onAdd, o
   }, [mine, f])
 
   return (
-    <>
+    <div className="md:space-y-5">
       {/* Header Utama Beranda Sopir */}
-      <header className="relative overflow-hidden bg-navy/90 px-5 pb-6 pt-6 text-white shadow-md backdrop-blur-md">
+      <header className="relative overflow-hidden bg-navy/90 px-5 pb-6 pt-6 text-white shadow-md backdrop-blur-md md:rounded-2xl md:px-7 md:py-6">
         <svg
           aria-hidden
           className="absolute -right-6 top-4 w-56 text-white/15"
@@ -106,28 +106,17 @@ export default function DaftarKeberangkatan({ mine, nama, foto, onOpen, onAdd, o
           </div>
         </div>
 
-        <div className="relative mt-5 flex items-end justify-between gap-3 border-t border-white/15 pt-5">
-          <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/80">
-              Ringkasan perjalanan
-            </p>
-            <h1 className="font-serif text-3xl leading-tight sm:text-4xl">
-              Keberangkatan Saya
-            </h1>
-          </div>
-          {onAdd && (
-            <button
-              type="button"
-              onClick={onAdd}
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-navy shadow-md transition hover:bg-amber-300 active:scale-95 cursor-pointer"
-            >
-              <Plus size={16} /> Tambah
-            </button>
-          )}
+        <div className="relative mt-5 border-t border-white/15 pt-5">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/80">
+            Ringkasan perjalanan
+          </p>
+          <h1 className="font-serif text-3xl leading-tight sm:text-4xl">
+            Keberangkatan Saya
+          </h1>
         </div>
 
         {/* Card Status Ringkasan Beranda (Tata Letak Rapi, Seimbang & Vertikal) */}
-        <div className="relative mt-4 grid grid-cols-4 gap-2">
+        <div className="relative mt-4 grid grid-cols-4 gap-2 md:gap-4">
           {/* Card Draft */}
           <button
             type="button"
@@ -299,7 +288,7 @@ export default function DaftarKeberangkatan({ mine, nama, foto, onOpen, onAdd, o
       </header>
 
       {/* Menu-Menu Tab Filter Sebelumnya Lengkap */}
-      <div className="sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-line bg-white/95 px-5 py-3 backdrop-blur">
+      <div className="sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-line bg-white/95 px-5 py-3 backdrop-blur md:static md:rounded-2xl md:border md:bg-white md:px-4 md:py-3 md:shadow-2xs">
         {tabs.map((t) => (
           <button
             key={t.k}
@@ -330,7 +319,7 @@ export default function DaftarKeberangkatan({ mine, nama, foto, onOpen, onAdd, o
 
       {/* Banner Perlu Perbaikan (Jika ada keberangkatan yang dikembalikan koordinator) */}
       {revCount > 0 && f !== "revisi" && (
-        <div className="px-5 pt-3">
+        <div className="px-5 pt-3 md:px-0 md:pt-0">
           <div
             role="button"
             onClick={() => setF("revisi")}
@@ -358,43 +347,45 @@ export default function DaftarKeberangkatan({ mine, nama, foto, onOpen, onAdd, o
 
       {/* Daftar Keberangkatan */}
       {list.length === 0 ? (
-        <Empty
-          title="Belum ada keberangkatan"
-          hint={
-            f !== "all"
-              ? "Tidak ada data pada status ini."
-              : "Ketuk tombol di bawah untuk mencatat keberangkatan baru."
-          }
-          action={
-            f !== "all" ? (
-              <button
-                type="button"
-                onClick={() => setF("all")}
-                className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-xs hover:bg-navy-50 cursor-pointer"
-              >
-                Tampilkan Semua
-              </button>
-            ) : onAdd ? (
-              <button
-                type="button"
-                onClick={onAdd}
-                className="inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-navy-700 active:scale-95 cursor-pointer"
-              >
-                <Plus size={18} /> Tambah Keberangkatan
-              </button>
-            ) : undefined
-          }
-        />
+        <div className="md:rounded-2xl md:border md:border-line md:bg-white md:shadow-2xs">
+          <Empty
+            title="Belum ada keberangkatan"
+            hint={
+              f !== "all"
+                ? "Tidak ada data pada status ini."
+                : "Ketuk tombol di bawah untuk mencatat keberangkatan baru."
+            }
+            action={
+              f !== "all" ? (
+                <button
+                  type="button"
+                  onClick={() => setF("all")}
+                  className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-xs hover:bg-navy-50 cursor-pointer"
+                >
+                  Tampilkan Semua
+                </button>
+              ) : onAdd ? (
+                <button
+                  type="button"
+                  onClick={onAdd}
+                  className="inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-navy-700 active:scale-95 cursor-pointer"
+                >
+                  <Plus size={18} /> Tambah Keberangkatan
+                </button>
+              ) : undefined
+            }
+          />
+        </div>
       ) : (
-        <ul className="space-y-3 px-5 py-4">
+        <ul className="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-2 md:gap-4 md:px-0 md:py-0">
           {list.map((d) => {
             const c = calc(d)
             return (
-              <li key={d.id}>
+              <li key={d.id} className="flex">
                 <button
                   onClick={() => onOpen(d.id)}
                   className={cx(
-                    "w-full rounded-xl border border-line border-l-4 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer",
+                    "flex w-full flex-col justify-between rounded-xl border border-line border-l-4 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer",
                     d.status === "perbaikan" || d.rejectNote
                       ? "border-l-red-500 bg-red-50/15"
                       : d.status === "draft"
@@ -404,36 +395,38 @@ export default function DaftarKeberangkatan({ mine, nama, foto, onOpen, onAdd, o
                           : "border-l-emerald-500",
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="num flex items-center gap-1.5 text-xs text-mute">
-                      <CalendarDays size={13} /> {fmtDate(d.date)}{" "}
-                      <Clock size={13} className="ml-1" /> {d.time}
-                    </span>
-                    <StatusBadge status={d.status} rejected={!!d.rejectNote} />
+                  <div className="w-full">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="num flex items-center gap-1.5 text-xs text-mute">
+                        <CalendarDays size={13} /> {fmtDate(d.date)}{" "}
+                        <Clock size={13} className="ml-1" /> {d.time}
+                      </span>
+                      <StatusBadge status={d.status} rejected={!!d.rejectNote} />
+                    </div>
+
+                    <p className="mt-2 font-semibold leading-snug">
+                      {d.jalurNama || jalur(d.jalurId).nama}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-mute">
+                      <Bus size={14} /> <span className="num">{plat(d.cb) || d.cb}</span> ·{" "}
+                      {seg(d.segmentId).nama}
+                    </p>
+
+                    {d.status === "dikirim" && (
+                      <p className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-xs text-amber-900">
+                        <Clock size={13} className="shrink-0 text-amber-600" />
+                        <span>Menunggu disetujui koordinator</span>
+                      </p>
+                    )}
+
+                    {(d.status === "perbaikan" || d.rejectNote) && (
+                      <p className="mt-3 line-clamp-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                        <b>Catatan perbaikan:</b> {d.rejectNote || "Perlu perbaikan data operasional"}
+                      </p>
+                    )}
                   </div>
 
-                  <p className="mt-2 font-semibold leading-snug">
-                    {d.jalurNama || jalur(d.jalurId).nama}
-                  </p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-mute">
-                    <Bus size={14} /> <span className="num">{plat(d.cb) || d.cb}</span> ·{" "}
-                    {seg(d.segmentId).nama}
-                  </p>
-
-                  {d.status === "dikirim" && (
-                    <p className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-xs text-amber-900">
-                      <Clock size={13} className="shrink-0 text-amber-600" />
-                      <span>Menunggu disetujui koordinator</span>
-                    </p>
-                  )}
-
-                  {(d.status === "perbaikan" || d.rejectNote) && (
-                    <p className="mt-3 line-clamp-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-                      <b>Catatan perbaikan:</b> {d.rejectNote || "Perlu perbaikan data operasional"}
-                    </p>
-                  )}
-
-                  <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+                  <div className="mt-3 flex w-full items-center justify-between border-t border-line pt-3">
                     {d.status === "draft" && !d.rejectNote && onDeleteDraft ? (
                       <span
                         role="button"
@@ -497,6 +490,6 @@ export default function DaftarKeberangkatan({ mine, nama, foto, onOpen, onAdd, o
           ? Tindakan ini hanya berlaku untuk draft dan tidak dapat dibatalkan.
         </p>
       </Dialog>
-    </>
+    </div>
   )
 }

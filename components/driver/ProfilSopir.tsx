@@ -88,8 +88,8 @@ export default function ProfilSopir({
   }
 
   return (
-    <>
-      <header className="relative overflow-hidden bg-navy/90 px-5 pb-8 pt-8 text-white shadow-md backdrop-blur-md">
+    <div className="md:space-y-6">
+      <header className="relative overflow-hidden bg-navy/90 px-5 pb-8 pt-8 text-white shadow-md backdrop-blur-md md:rounded-2xl md:px-7 md:py-7">
         <div
           aria-hidden
           className="absolute -right-14 -top-20 size-56 rounded-full border border-white/10"
@@ -140,8 +140,8 @@ export default function ProfilSopir({
         </div>
       </header>
 
-      <div className="space-y-5 px-5 py-6">
-        <section className="overflow-hidden rounded-2xl border border-line bg-white">
+      <div className="grid grid-cols-1 gap-5 px-5 py-6 md:grid-cols-2 md:items-start md:px-0 md:py-0">
+        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-2xs">
           <div className="border-b border-line px-4 py-3">
             <p className="text-xs font-bold uppercase tracking-wider text-mute">
               Informasi akun
@@ -152,14 +152,14 @@ export default function ProfilSopir({
               <Mail size={18} className="shrink-0 text-navy" />
               <div className="min-w-0">
                 <p className="text-xs text-mute">Email</p>
-                <p className="truncate text-sm font-medium">{profile.email}</p>
+                <p className="truncate text-sm font-medium">{profile.email || "–"}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 px-4 py-3.5">
               <Phone size={18} className="shrink-0 text-navy" />
               <div>
                 <p className="text-xs text-mute">Nomor telepon</p>
-                <p className="num text-sm font-medium">{profile.telepon}</p>
+                <p className="num text-sm font-medium">{profile.telepon || "–"}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 px-4 py-3.5">
@@ -174,51 +174,53 @@ export default function ProfilSopir({
           </div>
         </section>
 
-        <section className="space-y-2">
-          <p className="px-1 text-xs font-bold uppercase tracking-wider text-mute">
-            Pengaturan akun
-          </p>
-          <button
-            onClick={openEdit}
-            className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-line px-4 text-left transition hover:bg-wash"
-          >
-            <span className="grid size-9 place-items-center rounded-lg bg-navy-50 text-navy">
-              <Pencil size={17} />
-            </span>
-            <span className="flex-1">
-              <span className="block text-sm font-semibold">Edit profil</span>
-              <span className="block text-xs text-mute">
-                Ubah nama, kontak & foto
+        <div className="space-y-5">
+          <section className="space-y-2.5 md:rounded-2xl md:border md:border-line md:bg-white md:p-4 md:shadow-2xs">
+            <p className="px-1 text-xs font-bold uppercase tracking-wider text-mute">
+              Pengaturan akun
+            </p>
+            <button
+              onClick={openEdit}
+              className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-line bg-white px-4 text-left transition hover:bg-wash cursor-pointer"
+            >
+              <span className="grid size-9 place-items-center rounded-lg bg-navy-50 text-navy">
+                <Pencil size={17} />
               </span>
-            </span>
-            <ChevronRight size={18} className="text-mute" />
-          </button>
-          <button
-            onClick={openPassword}
-            className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-line px-4 text-left transition hover:bg-wash"
-          >
-            <span className="grid size-9 place-items-center rounded-lg bg-navy-50 text-navy">
-              <KeyRound size={17} />
-            </span>
-            <span className="flex-1">
-              <span className="block text-sm font-semibold">
-                Ganti kata sandi
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">Edit profil</span>
+                <span className="block text-xs text-mute">
+                  Ubah nama, kontak & foto
+                </span>
               </span>
-              <span className="block text-xs text-mute">
-                Perbarui keamanan akun Anda
+              <ChevronRight size={18} className="text-mute" />
+            </button>
+            <button
+              onClick={openPassword}
+              className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-line bg-white px-4 text-left transition hover:bg-wash cursor-pointer"
+            >
+              <span className="grid size-9 place-items-center rounded-lg bg-navy-50 text-navy">
+                <KeyRound size={17} />
               </span>
-            </span>
-            <ChevronRight size={18} className="text-mute" />
-          </button>
-        </section>
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">
+                  Ganti kata sandi
+                </span>
+                <span className="block text-xs text-mute">
+                  Perbarui keamanan akun Anda
+                </span>
+              </span>
+              <ChevronRight size={18} className="text-mute" />
+            </button>
+          </section>
 
-        <Btn
-          variant="outline"
-          className="w-full text-red-700"
-          onClick={() => setLogoutDialog(true)}
-        >
-          <LogOut size={18} /> Keluar dari akun
-        </Btn>
+          <Btn
+            variant="outline"
+            className="w-full text-red-700"
+            onClick={() => setLogoutDialog(true)}
+          >
+            <LogOut size={18} /> Keluar dari akun
+          </Btn>
+        </div>
       </div>
 
       <Dialog
@@ -451,6 +453,6 @@ export default function ProfilSopir({
           pencatatan dan keberangkatan Anda telah tersimpan sebelum mengakhiri sesi ini.
         </p>
       </Dialog>
-    </>
+    </div>
   )
 }

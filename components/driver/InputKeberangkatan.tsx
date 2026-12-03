@@ -152,13 +152,13 @@ export default function InputKeberangkatan({
   }
 
   return (
-    <>
+    <div className="md:mx-auto md:max-w-3xl md:overflow-hidden md:rounded-2xl md:border md:border-line md:bg-white md:shadow-sm">
       <TopBar title="Tambah Keberangkatan" onBack={onCancel} />
-      <div className="space-y-5 px-5 py-6">
+      <div className="space-y-5 px-5 py-6 md:px-6">
         <Field label="Nama sopir" locked>
           <input value={currentDriver} disabled className={inputCls()} />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
           <Field
             label="Tanggal"
             hint="Hari ini & seterusnya"
@@ -188,41 +188,43 @@ export default function InputKeberangkatan({
             />
           </Field>
         </div>
-        <Field label="Segmen">
-          <select
-            value={segmentId}
-            onChange={(e) => {
-              const newSegId = e.target.value
-              setSegmentId(newSegId)
-              const firstJal = jalurList.find(
-                (j) => (j.segmentId === newSegId || (j as any).segmen_id === newSegId) && j.aktif,
-              )
-              if (firstJal) setJalurId(firstJal.id)
-            }}
-            className={cx(inputCls(), "bg-white")}
-          >
-            {segments
-              .filter((s) => s.aktif)
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.nama}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-4">
+          <Field label="Segmen">
+            <select
+              value={segmentId}
+              onChange={(e) => {
+                const newSegId = e.target.value
+                setSegmentId(newSegId)
+                const firstJal = jalurList.find(
+                  (j) => (j.segmentId === newSegId || (j as any).segmen_id === newSegId) && j.aktif,
+                )
+                if (firstJal) setJalurId(firstJal.id)
+              }}
+              className={cx(inputCls(), "bg-white")}
+            >
+              {segments
+                .filter((s) => s.aktif)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nama}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          <Field label="Jalur">
+            <select
+              value={jalurId}
+              onChange={(e) => setJalurId(e.target.value)}
+              className={cx(inputCls(), "bg-white")}
+            >
+              {jalurOpts.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.nama}
                 </option>
               ))}
-          </select>
-        </Field>
-        <Field label="Jalur">
-          <select
-            value={jalurId}
-            onChange={(e) => setJalurId(e.target.value)}
-            className={cx(inputCls(), "bg-white")}
-          >
-            {jalurOpts.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.nama}
-              </option>
-            ))}
-          </select>
-        </Field>
+            </select>
+          </Field>
+        </div>
         <Field
           label="Plat Nomor Kendaraan"
           hint="Pilih plat nomor kendaraan yang beroperasi"
@@ -243,11 +245,11 @@ export default function InputKeberangkatan({
               ))}
           </select>
         </Field>
-        <div className="flex gap-3 pt-2">
-          <Btn variant="outline" className="flex-1" disabled={submitting} onClick={onCancel}>
+        <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
+          <Btn variant="outline" className="sm:flex-1" disabled={submitting} onClick={onCancel}>
             Batal
           </Btn>
-          <Btn className="h-12 flex-[2]" disabled={offline || submitting} onClick={submit}>
+          <Btn className="h-12 sm:flex-[2]" disabled={offline || submitting} onClick={submit}>
             {submitting ? "Menyimpan..." : "Lanjut ke Isi Hasil →"}
           </Btn>
         </div>
@@ -281,6 +283,6 @@ export default function InputKeberangkatan({
         Kendaraan, jam, dan jalur sama dengan data yang ada pada tanggal ini.
         Lanjutkan atau periksa kembali?
       </Dialog>
-    </>
+    </div>
   )
 }

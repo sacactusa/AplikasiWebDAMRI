@@ -124,9 +124,9 @@ export default function RiwayatSopir({ mine, nama, foto, onOpen }: Props) {
   }, [mine, startDate, endDate])
 
   return (
-    <>
+    <div className="md:space-y-5">
       {/* Header Utama Riwayat */}
-      <header className="relative overflow-hidden bg-navy/90 px-5 pb-6 pt-6 text-white shadow-md backdrop-blur-md">
+      <header className="relative overflow-hidden bg-navy/90 px-5 pb-6 pt-6 text-white shadow-md backdrop-blur-md md:rounded-2xl md:px-7 md:py-6">
         <svg
           aria-hidden
           className="absolute -right-6 top-4 w-56 text-white/15"
@@ -172,13 +172,13 @@ export default function RiwayatSopir({ mine, nama, foto, onOpen }: Props) {
       </header>
 
       {/* Kontrol Kalender & Filter Rentang Waktu */}
-      <section className="border-b border-line bg-wash/60 px-5 py-3">
-        <div className="flex items-center justify-between gap-2">
+      <section className="border-b border-line bg-wash/60 px-5 py-3 md:rounded-2xl md:border md:bg-white md:px-5 md:py-3.5 md:shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setShowDatePicker((prev) => !prev)}
             className={cx(
-              "flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold shadow-xs transition",
+              "flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold shadow-xs transition cursor-pointer",
               hasDateFilter
                 ? "border-navy bg-navy text-white"
                 : "border-line bg-white text-ink hover:bg-wash",
@@ -193,34 +193,36 @@ export default function RiwayatSopir({ mine, nama, foto, onOpen }: Props) {
             <SlidersHorizontal size={13} className="opacity-70" />
           </button>
 
-          {/* Tombol Urutan Sortir */}
-          <button
-            type="button"
-            onClick={() =>
-              setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))
-            }
-            title={
-              sortOrder === "desc"
-                ? "Urutan: Terbaru ke Terlama"
-                : "Urutan: Terlama ke Terbaru"
-            }
-            className="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-ink shadow-xs transition hover:bg-wash"
-          >
-            <ArrowDownUp size={13} className="text-navy" />
-            <span>{sortOrder === "desc" ? "Terbaru" : "Terlama"}</span>
-          </button>
-
-          {/* Reset filter jika aktif */}
-          {hasDateFilter && (
+          <div className="flex items-center gap-2">
+            {/* Tombol Urutan Sortir */}
             <button
               type="button"
-              onClick={() => applyPreset("all")}
-              title="Reset rentang waktu"
-              className="grid size-9 place-items-center rounded-xl border border-line bg-white text-mute hover:bg-red-50 hover:text-red-600 transition"
+              onClick={() =>
+                setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))
+              }
+              title={
+                sortOrder === "desc"
+                  ? "Urutan: Terbaru ke Terlama"
+                  : "Urutan: Terlama ke Terbaru"
+              }
+              className="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-ink shadow-xs transition hover:bg-wash cursor-pointer"
             >
-              <RotateCcw size={14} />
+              <ArrowDownUp size={13} className="text-navy" />
+              <span>{sortOrder === "desc" ? "Terbaru" : "Terlama"}</span>
             </button>
-          )}
+
+            {/* Reset filter jika aktif */}
+            {hasDateFilter && (
+              <button
+                type="button"
+                onClick={() => applyPreset("all")}
+                title="Reset rentang waktu"
+                className="grid size-9 place-items-center rounded-xl border border-line bg-white text-mute hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+              >
+                <RotateCcw size={14} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Panel Input Kalender Rentang Waktu */}
@@ -301,7 +303,7 @@ export default function RiwayatSopir({ mine, nama, foto, onOpen }: Props) {
       </section>
 
       {/* Tabs Kategori Status Laporan Riwayat (Seimbang kiri-kanan) */}
-      <div className="sticky top-0 z-20 grid grid-cols-3 gap-2 border-b border-line bg-white/95 px-5 py-3 backdrop-blur">
+      <div className="sticky top-0 z-20 grid grid-cols-3 gap-2 border-b border-line bg-white/95 px-5 py-3 backdrop-blur md:static md:rounded-2xl md:border md:bg-white md:p-2.5 md:shadow-2xs">
         {[
           { k: "all", l: "Semua", count: metrics.total },
           { k: "disetujui", l: "Disetujui", count: metrics.accCount },
@@ -337,132 +339,138 @@ export default function RiwayatSopir({ mine, nama, foto, onOpen }: Props) {
 
       {/* Daftar Item Riwayat & Notifikasi Status Laporan */}
       {filteredList.length === 0 ? (
-        <Empty
-          title="Tidak ada riwayat laporan"
-          hint={
-            hasDateFilter
-              ? "Tidak ada laporan pada rentang tanggal yang dipilih. Ubah tanggal atau tekan tombol reset."
-              : "Belum ada riwayat keberangkatan pada kategori ini."
-          }
-          action={
-            hasDateFilter ? (
-              <button
-                type="button"
-                onClick={() => applyPreset("all")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-xs hover:bg-navy-50"
-              >
-                <RotateCcw size={13} /> Tampilkan Semua Waktu
-              </button>
-            ) : undefined
-          }
-        />
+        <div className="md:rounded-2xl md:border md:border-line md:bg-white md:shadow-2xs">
+          <Empty
+            title="Tidak ada riwayat laporan"
+            hint={
+              hasDateFilter
+                ? "Tidak ada laporan pada rentang tanggal yang dipilih. Ubah tanggal atau tekan tombol reset."
+                : "Belum ada riwayat keberangkatan pada kategori ini."
+            }
+            action={
+              hasDateFilter ? (
+                <button
+                  type="button"
+                  onClick={() => applyPreset("all")}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-xs hover:bg-navy-50"
+                >
+                  <RotateCcw size={13} /> Tampilkan Semua Waktu
+                </button>
+              ) : undefined
+            }
+          />
+        </div>
       ) : (
-        <ul className="space-y-3.5 px-5 py-4">
+        <ul className="grid grid-cols-1 gap-3.5 px-5 py-4 md:grid-cols-2 md:gap-4 md:px-0 md:py-0">
           {filteredList.map((d) => {
             const c = calc(d)
             const isApproved = d.status === "disetujui"
             const isRevision = d.status === "perbaikan" || Boolean(d.rejectNote)
 
             return (
-              <li key={d.id}>
+              <li key={d.id} className="flex">
                 <div
                   className={cx(
-                    "rounded-2xl border border-line bg-white p-4 shadow-sm transition hover:shadow-md",
+                    "flex w-full flex-col justify-between rounded-2xl border border-line bg-white p-4 shadow-sm transition hover:shadow-md",
                     isApproved && "border-l-4 border-l-emerald-500",
                     isRevision && "border-l-4 border-l-red-500 bg-red-50/20",
                   )}
                 >
-                  {/* Status Banner Notifikasi */}
-                  <div className="flex items-center justify-between gap-2 border-b border-line/70 pb-2.5">
-                    <span className="num flex items-center gap-1.5 text-xs font-medium text-mute">
-                      <CalendarDays size={13} /> {fmtDate(d.date)}{" "}
-                      <Clock size={13} className="ml-1" /> {d.time}
-                    </span>
-                    <StatusBadge status={d.status} rejected={isRevision} />
-                  </div>
+                  <div className="w-full">
+                    {/* Status Banner Notifikasi */}
+                    <div className="flex items-center justify-between gap-2 border-b border-line/70 pb-2.5">
+                      <span className="num flex items-center gap-1.5 text-xs font-medium text-mute">
+                        <CalendarDays size={13} /> {fmtDate(d.date)}{" "}
+                        <Clock size={13} className="ml-1" /> {d.time}
+                      </span>
+                      <StatusBadge status={d.status} rejected={isRevision} />
+                    </div>
 
-                  {/* Trayek & Armada Bus */}
-                  <div className="mt-3">
-                    <p className="text-base font-bold text-ink leading-snug">
-                      {d.jalurNama || jalur(d.jalurId).nama}
-                    </p>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-mute">
-                      <Bus size={13} className="text-navy" />
-                      <span className="num font-semibold text-ink">{plat(d.cb) || d.cb}</span> ·{" "}
-                      <span>{seg(d.segmentId).nama}</span>
-                    </p>
-                  </div>
-
-                  {/* NOTIFIKASI KHUSUS PERBAIKAN KOORDINATOR */}
-                  {isRevision && (
-                    <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900">
-                      <div className="flex items-center gap-1.5 font-bold text-red-700">
-                        <AlertCircle size={15} />
-                        <span>Catatan Perbaikan dari Koordinator:</span>
-                      </div>
-                      <p className="mt-1.5 leading-relaxed text-red-800">
-                        {d.rejectNote}
+                    {/* Trayek & Armada Bus */}
+                    <div className="mt-3">
+                      <p className="text-base font-bold text-ink leading-snug">
+                        {d.jalurNama || jalur(d.jalurId).nama}
                       </p>
-                      <div className="mt-2.5 flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => onOpen(d.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-red-700"
-                        >
-                          Perbaiki Sekarang <ChevronRight size={14} />
-                        </button>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-mute">
+                        <Bus size={13} className="text-navy" />
+                        <span className="num font-semibold text-ink">{plat(d.cb) || d.cb}</span> ·{" "}
+                        <span>{seg(d.segmentId).nama}</span>
+                      </p>
+                    </div>
+
+                    {/* NOTIFIKASI KHUSUS PERBAIKAN KOORDINATOR */}
+                    {isRevision && (
+                      <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                        <div className="flex items-center gap-1.5 font-bold text-red-700">
+                          <AlertCircle size={15} />
+                          <span>Catatan Perbaikan dari Koordinator:</span>
+                        </div>
+                        <p className="mt-1.5 leading-relaxed text-red-800">
+                          {d.rejectNote}
+                        </p>
+                        <div className="mt-2.5 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => onOpen(d.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-red-700 cursor-pointer"
+                          >
+                            Perbaiki Sekarang <ChevronRight size={14} />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* NOTIFIKASI KHUSUS DISETUJUI KOORDINATOR */}
-                  {isApproved && (
-                    <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
-                      <CheckCircle2
-                        size={14}
-                        className="shrink-0 text-emerald-600"
-                      />
-                      <span>
-                        Laporan telah disetujui & diverifikasi resmi oleh
-                        Koordinator.
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Ringkasan Produksi & Pendapatan */}
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-wash/60 p-2.5 text-xs">
-                    <div>
-                      <span className="text-mute block text-[11px]">
-                        KM Tempuh / Penumpang
-                      </span>
-                      <span className="num font-semibold text-ink">
-                        {d.kmTempuh != null ? `${d.kmTempuh} km` : "–"} ·{" "}
-                        {d.penumpang != null ? `${d.penumpang} org` : "–"}
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-mute block text-[11px]">
-                        Total Pendapatan
-                      </span>
-                      <span className="num font-bold text-sm text-navy">
-                        {d.pendapatan != null ? rupiah(c.total) : "–"}
-                      </span>
-                    </div>
+                    {/* NOTIFIKASI KHUSUS DISETUJUI KOORDINATOR */}
+                    {isApproved && (
+                      <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
+                        <CheckCircle2
+                          size={14}
+                          className="shrink-0 text-emerald-600"
+                        />
+                        <span>
+                          Laporan telah disetujui & diverifikasi resmi oleh
+                          Koordinator.
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Tombol Buka Detail Laporan */}
-                  <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-2.5">
-                    <span className="text-[11px] text-mute">
-                      ID Keberangkatan:{" "}
-                      <span className="num font-mono">{d.id}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onOpen(d.id)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-navy hover:underline"
-                    >
-                      Lihat rincian <ChevronRight size={14} />
-                    </button>
+                  <div className="mt-3 w-full">
+                    {/* Ringkasan Produksi & Pendapatan */}
+                    <div className="grid grid-cols-2 gap-2 rounded-xl bg-wash/60 p-2.5 text-xs">
+                      <div>
+                        <span className="text-mute block text-[11px]">
+                          KM Tempuh / Penumpang
+                        </span>
+                        <span className="num font-semibold text-ink">
+                          {d.kmTempuh != null ? `${d.kmTempuh} km` : "–"} ·{" "}
+                          {d.penumpang != null ? `${d.penumpang} org` : "–"}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-mute block text-[11px]">
+                          Total Pendapatan
+                        </span>
+                        <span className="num font-bold text-sm text-navy">
+                          {d.pendapatan != null ? rupiah(c.total) : "–"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Tombol Buka Detail Laporan */}
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-line/70 pt-2.5">
+                      <span className="min-w-0 truncate text-[11px] text-mute">
+                        ID Keberangkatan:{" "}
+                        <span className="num font-mono">{d.id}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onOpen(d.id)}
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-navy hover:underline cursor-pointer"
+                      >
+                        Lihat rincian <ChevronRight size={14} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </li>
@@ -470,6 +478,6 @@ export default function RiwayatSopir({ mine, nama, foto, onOpen }: Props) {
           })}
         </ul>
       )}
-    </>
+    </div>
   )
 }
